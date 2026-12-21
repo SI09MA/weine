@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Weine">
+<meta name="theme-color" content="#7a1f3d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Weine</title>
+<style>
+:root{--bg:#f6f3f1;--card:#fff;--text:#1d1a1b;--muted:#7a7275;--line:#e6dfe1;--accent:#7a1f3d;--accent-soft:#f3e4ea;--star:#e0a526;--danger:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#141213;--card:#1f1c1d;--text:#f2eeef;--muted:#a59ca0;--line:#332e30;--accent:#d0577f;--accent-soft:#3a2430;--star:#f0b93a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:30px;margin:0;flex:1;letter-spacing:-.5px}
+.btn{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:600;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{background:transparent;color:var(--danger)}
+.sync{font-size:13px;color:var(--muted);margin:-4px 0 12px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#e67e22;display:none}
+.dot.on{display:inline-block}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;margin-bottom:10px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.group{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 6px}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;border:1px solid var(--line)}
+.swatch{width:10px;align-self:stretch;border-radius:5px;flex:none}
+.c-Rot{background:#8e1b3a}.c-Weiß{background:#e8d47a}.c-Rosé{background:#f2a1b5}.c-Sekt{background:#d9c9a3}.c-Sonstiges{background:#9a9a9a}
+.main{flex:1;min-width:0}
+.name{font-weight:650;font-size:17px}
+.meta{font-size:14px;color:var(--muted);margin-top:1px}
+.note{font-size:14px;margin-top:4px;color:var(--text);opacity:.85;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stars{color:var(--star);font-size:15px;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:var(--line)}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:92vh;overflow:auto}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-head h2{margin:0;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rate{display:flex;gap:6px}
+.rate button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;font-size:24px;color:var(--line);cursor:pointer}
+.rate button.on{color:var(--star)}
+.actions{display:flex;gap:8px;margin-top:18px}
+.actions .btn{flex:1;padding:12px}
+.menu a{display:block;padding:13px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;cursor:pointer}
+.menu small{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Weine</h1>
+    <button class="btn" id="btnMenu" aria-label="Menü">•••</button>
+  </header>
+  <input class="search" id="q" type="search" placeholder="Suchen: Name, Weingut, Rebsorte, Notiz">
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</div>
+<button class="fab" id="btnAdd" aria-label="Wein hinzufügen">+</button>
+
+<div class="sheet-bg" id="editBg">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="editTitle">Neuer Wein</h2><button class="btn" id="btnClose">Abbrechen</button></div>
+    <label for="fName">Name</label>
+    <input id="fName" placeholder="z. B. Riesling trocken" autocomplete="off">
+    <label>Bewertung</label>
+    <div class="rate" id="rate"></div>
+    <div class="row">
+      <div><label for="fGut">Weingut</label><input id="fGut" list="gueter" autocomplete="off"></div>
+      <div><label for="fJahr">Jahrgang</label><input id="fJahr" inputmode="numeric" maxlength="4" placeholder="2023"></div>
+    </div>
+    <div class="row">
+      <div><label for="fArt">Art</label><select id="fArt"><option>Rot</option><option>Weiß</option><option>Rosé</option><option>Sekt</option><option>Sonstiges</option></select></div>
+      <div><label for="fSorte">Rebsorte</label><input id="fSorte" list="sorten" autocomplete="off"></div>
+    </div>
+    <label for="fNotiz">Notiz</label>
+    <textarea id="fNotiz" placeholder="Geschmack, wozu getrunken, Preis, wo gekauft …"></textarea>
+    <div class="actions">
+      <button class="btn danger" id="btnDel">Löschen</button>
+      <button class="btn primary" id="btnSave">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="menuBg">
+  <div class="sheet">
+    <div class="sheet-head"><h2>Sicherungskopie</h2><button class="btn" id="btnMenuClose">Fertig</button></div>
+    <div class="menu">
+      <a id="mExport">Kopie speichern<small>Optional: falls das iPhone verloren geht. Die Weine bleiben sonst nur auf diesem iPhone.</small></a>
+      <a id="mImport">Kopie laden<small>Ersetzt die Weine auf diesem iPhone</small></a>
+      <a id="mUndo">Rückgängig<small>Stand vor dem letzten Laden zurückholen</small></a>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </div>
+</div>
+
+<datalist id="gueter"></datalist><datalist id="sorten"></datalist>
+
+<script>
+const KEY='weine-app-v1', BACKUP='weine-app-v1-vor-import', ARTEN=['Rot','Weiß','Rosé','Sekt','Sonstiges'];
+const SORTEN=['Riesling','Silvaner','Grauburgunder','Weißburgunder','Müller-Thurgau','Scheurebe','Chardonnay','Sauvignon Blanc','Gewürztraminer','Spätburgunder','Dornfelder','Portugieser','Merlot','Cabernet Sauvignon','Primitivo','Sangiovese','Montepulciano','Nebbiolo','Tempranillo','Syrah','Cuvée'];
+const $=id=>document.getElementById(id);
+let db=load(), filter='Alle', editId=null, stars=0;
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.wines))return d}catch(e){}return{app:'weine',version:1,wines:[],sync:{}}}
+function save(){db.updatedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Speichern fehlgeschlagen: '+e.message)}render()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function starHtml(n){let h='';for(let i=1;i<=5;i++)h+=i<=n?'★':'<span class="off">★</span>';return h}
+function fmt(iso){if(!iso)return'';const d=new Date(iso);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+
+function render(){
+  // Filter-Chips
+  const counts={};db.wines.forEach(w=>counts[w.art]=(counts[w.art]||0)+1);
+  $('filters').innerHTML=['Alle',...ARTEN.filter(a=>counts[a])].map(a=>`<button class="chip ${a===filter?'on':''}" data-f="${a}">${a}${a==='Alle'?' '+db.wines.length:' '+counts[a]}</button>`).join('');
+  // Liste: Sterne absteigend, dann Name
+  const q=$('q').value.trim().toLowerCase();
+  const ws=db.wines.filter(w=>(filter==='Alle'||w.art===filter)&&(!q||[w.name,w.gut,w.sorte,w.notiz,w.jahr,w.art].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>b.stars-a.stars||a.name.localeCompare(b.name,'de'));
+  if(!ws.length){$('list').innerHTML=`<div class="empty">${db.wines.length?'Nichts gefunden.':'Noch keine Weine.<br>Tippe auf +, um den ersten hinzuzufügen.'}</div>`}
+  else{
+    let h='',last=null;
+    ws.forEach(w=>{
+      if(w.stars!==last){last=w.stars;h+=`<div class="group">${w.stars?w.stars+' '+(w.stars===1?'Stern':'Sterne'):'Ohne Bewertung'}</div>`}
+      const meta=[w.gut,w.sorte,w.jahr].filter(Boolean).join(' · ');
+      h+=`<div class="card" data-id="${w.id}"><div class="swatch c-${esc(w.art)}"></div><div class="main"><div class="name">${esc(w.name)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${w.notiz?`<div class="note">${esc(w.notiz)}</div>`:''}</div><div class="stars">${starHtml(w.stars)}</div></div>`;
+    });
+    $('list').innerHTML=h;
+  }
+  // Vorschläge
+  $('gueter').innerHTML=[...new Set(db.wines.map(w=>w.gut).filter(Boolean))].sort().map(g=>`<option value="${esc(g)}">`).join('');
+  $('sorten').innerHTML=[...new Set([...SORTEN,...db.wines.map(w=>w.sorte).filter(Boolean)])].map(s=>`<option value="${esc(s)}">`).join('');
+}
+
+function setStars(n){stars=n;[...$('rate').children].forEach((b,i)=>b.classList.toggle('on',i<n))}
+$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} Sterne">★</button>`).join('');
+[...$('rate').children].forEach((b,i)=>b.onclick=()=>setStars(stars===i+1?0:i+1));
+
+function openEdit(id){
+  editId=id;const w=db.wines.find(x=>x.id===id)||{art:'Rot',stars:0};
+  $('editTitle').textContent=id?'Wein bearbeiten':'Neuer Wein';
+  $('fName').value=w.name||'';$('fGut').value=w.gut||'';$('fJahr').value=w.jahr||'';$('fArt').value=w.art||'Rot';$('fSorte').value=w.sorte||'';$('fNotiz').value=w.notiz||'';
+  setStars(w.stars||0);$('btnDel').style.visibility=id?'visible':'hidden';
+  $('editBg').classList.add('open');if(!id)setTimeout(()=>$('fName').focus(),50);
+}
+function closeEdit(){$('editBg').classList.remove('open')}
+$('btnSave').onclick=()=>{
+  const name=$('fName').value.trim();if(!name){$('fName').focus();return}
+  const jahr=$('fJahr').value.trim();
+  if(jahr&&!/^\d{4}$/.test(jahr)){alert('Jahrgang bitte als vierstellige Jahreszahl, z. B. 2023.');return}
+  const data={name,gut:$('fGut').value.trim(),jahr,art:$('fArt').value,sorte:$('fSorte').value.trim(),notiz:$('fNotiz').value.trim(),stars,updatedAt:new Date().toISOString()};
+  if(editId)Object.assign(db.wines.find(w=>w.id===editId),data);else db.wines.push({id:uid(),createdAt:data.updatedAt,...data});
+  closeEdit();save();
+};
+$('btnDel').onclick=()=>{const w=db.wines.find(x=>x.id===editId);if(w&&confirm(`„${w.name}“ löschen?`)){db.wines=db.wines.filter(x=>x.id!==editId);closeEdit();save()}};
+$('btnAdd').onclick=()=>openEdit(null);
+$('btnClose').onclick=closeEdit;
+$('editBg').onclick=e=>{if(e.target===$('editBg'))closeEdit()};
+$('list').onclick=e=>{const c=e.target.closest('.card');if(c)openEdit(c.dataset.id)};
+$('filters').onclick=e=>{const c=e.target.closest('.chip');if(c){filter=c.dataset.f;render()}};
+$('q').oninput=render;
+
+// Sichern / Holen
+$('btnMenu').onclick=()=>$('menuBg').classList.add('open');
+$('btnMenuClose').onclick=()=>$('menuBg').classList.remove('open');
+$('menuBg').onclick=e=>{if(e.target===$('menuBg'))$('menuBg').classList.remove('open')};
+$('mExport').onclick=async()=>{
+  db.sync=db.sync||{};db.sync.lastExport=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),name='Weine-Daten.json';
+  try{const f=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f]})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+    localStorage.setItem(KEY,JSON.stringify(db));render();$('menuBg').classList.remove('open');
+  }catch(e){if(e.name!=='AbortError')alert('Sichern fehlgeschlagen: '+e.message);delete db.sync.lastExport}
+};
+$('mImport').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    if(d.app!=='weine'||!Array.isArray(d.wines))throw new Error('Das ist keine Weine-Datei.');
+    if(!confirm(`${d.wines.length} Weine laden? Die ${db.wines.length} Weine auf diesem Gerät werden ersetzt (Wiederherstellen ist möglich).`))return;
+    localStorage.setItem(BACKUP,JSON.stringify(db));
+    db=d;db.sync=db.sync||{};db.sync.lastImport=new Date().toISOString();save();$('menuBg').classList.remove('open');
+  }catch(err){alert('Holen fehlgeschlagen: '+err.message)}
+};
+$('mUndo').onclick=()=>{
+  const b=localStorage.getItem(BACKUP);if(!b){alert('Kein Stand vor dem letzten Holen vorhanden.');return}
+  if(confirm('Stand vor dem letzten Holen wiederherstellen?')){db=JSON.parse(b);save();$('menuBg').classList.remove('open')}
+};
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
