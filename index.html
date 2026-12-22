@@ -56,8 +56,26 @@ textarea{min-height:110px;resize:vertical}
 .actions{display:flex;gap:8px;margin-top:18px}
 .actions .btn{flex:1;padding:12px}
 .menu a{display:block;padding:13px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;cursor:pointer}
+.mt{font-size:14px;font-weight:600;color:var(--muted);margin:10px 4px 8px}
+.modes{display:flex;gap:8px;margin-bottom:16px}.modes .chip{flex:1;min-height:42px;padding:6px 4px}
 .menu small{display:block;color:var(--muted)}
 </style>
+<script>
+/* Erscheinungsbild: automatisch, hell oder dunkel. Gilt nur fuer dieses Geraet, wird nicht mit gesichert */
+const MODUS_KEY='weine-modus';
+function modus(){try{const m=localStorage.getItem(MODUS_KEY);return m==='hell'||m==='dunkel'?m:'auto'}catch(e){return'auto'}}
+function applyModus(){
+ const m=modus(),D='(prefers-color-scheme: dark)',want=m==='dunkel'?D+', (min-width: 1px)':m==='hell'?D+' and (max-width: 1px)':D;
+ for(const s of document.styleSheets){let R;try{R=s.cssRules}catch(e){continue}for(const r of R)if(r.media&&/prefers-color-scheme:\s*dark/.test(r.media.mediaText)&&r.media.mediaText!==want)r.media.mediaText=want}
+ document.documentElement.style.colorScheme=m==='dunkel'?'dark':m==='hell'?'light':'light dark';
+ const L=[...document.querySelectorAll('meta[name=theme-color][media]')];L.forEach(e=>e.dataset.c=e.dataset.c||e.content);
+ const dk=L.find(e=>/dark/.test(e.media)),hl=L.find(e=>/light/.test(e.media));if(dk&&hl)L.forEach(e=>e.content=(m==='dunkel'?dk:m==='hell'?hl:e).dataset.c);
+}
+function modusHtml(c){return[['auto','Automatisch'],['hell','Hell'],['dunkel','Dunkel']].map(([k,l])=>`<button type="button" class="${c||''} ${modus()===k?'on':''}" data-modus="${k}" aria-pressed="${modus()===k}">${l}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-modus]');if(!b)return;try{localStorage.setItem(MODUS_KEY,b.dataset.modus)}catch(x){}applyModus();
+ document.querySelectorAll('[data-modus]').forEach(x=>{const on=x.dataset.modus===modus();x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
+applyModus();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -97,7 +115,10 @@ textarea{min-height:110px;resize:vertical}
 
 <div class="sheet-bg" id="menuBg">
   <div class="sheet">
-    <div class="sheet-head"><h2>Sicherungskopie</h2><button class="btn" id="btnMenuClose">Fertig</button></div>
+    <div class="sheet-head"><h2>Einstellungen</h2><button class="btn" id="btnMenuClose">Fertig</button></div>
+    <div class="mt">Erscheinungsbild</div>
+    <div class="modes" id="modes"></div>
+    <div class="mt">Sicherungskopie</div>
     <div class="menu">
       <a id="mExport">Kopie speichern<small>Optional: falls das iPhone verloren geht. Die Weine bleiben sonst nur auf diesem iPhone.</small></a>
       <a id="mImport">Kopie laden<small>Ersetzt die Weine auf diesem iPhone</small></a>
@@ -174,6 +195,7 @@ $('filters').onclick=e=>{const c=e.target.closest('.chip');if(c){filter=c.datase
 $('q').oninput=render;
 
 // Sichern / Holen
+$('modes').innerHTML=modusHtml('chip');
 $('btnMenu').onclick=()=>$('menuBg').classList.add('open');
 $('btnMenuClose').onclick=()=>$('menuBg').classList.remove('open');
 $('menuBg').onclick=e=>{if(e.target===$('menuBg'))$('menuBg').classList.remove('open')};
